@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  # Le nom de notre service backend
+  backend:
+    # Indique à Docker Compose de construire l'image à partir du Dockerfile
+    # dans le dossier ./backend
+    build: ./backend
+    # Mappe le port 8000 du conteneur au port 8000 de votre machine
+    ports:
+      - "8000:8000"
+    # Monte le dossier local ./backend dans /app du conteneur.
+    # Cela permet de voir les modifications du code en direct sans reconstruire l'image.
+    volumes:
+      - ./backend:/app
