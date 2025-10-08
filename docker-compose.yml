@@ -4,13 +4,11 @@ services:
   # Le service backend que nous avons déjà
   backend:
     build: ./backend
+    # Ajout de la ligne ci-dessous
+    env_file:
+      - ./backend/.env
     ports:
       - "8000:8000"
-    volumes:
-      - ./backend:/app
-    # On ajoute une dépendance pour s'assurer que Milvus est démarré avant le backend
-    depends_on:
-      - milvus-standalone
 
   # --- NOUVEAUX SERVICES POUR MILVUS ---
   etcd:

@@ -9,6 +9,7 @@ from pymilvus import connections, Collection, utility
 from sentence_transformers import SentenceTransformer
 
 from .agent import agent_app
+from . import youtube_service
 
 # --- CONFIGURATION ---
 MILVUS_HOST = "milvus-standalone"
@@ -116,3 +117,13 @@ async def get_context(search_term: str):
         "text": best_hit.entity.get("text"),
         "distance": best_hit.distance
     }
+    
+@app.get("/api/v1/videos/{opening_name}")
+async def get_videos(opening_name: str):
+    """
+    Recherche et retourne des vidéos YouTube pertinentes pour une ouverture.
+    """
+    videos = youtube_service.search_videos(opening_name)
+    if "error" in videos:
+        raise HTTPException(status_code=500, detail=videos["error"])
+    return videos

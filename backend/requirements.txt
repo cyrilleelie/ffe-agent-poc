@@ -6,3 +6,4 @@ requests
 langgraph
 pymilvus
 sentence-transformers
+google-api-python-client
