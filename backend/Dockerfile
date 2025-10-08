@@ -1,6 +1,9 @@
 # Utilise une image Python officielle comme base
 FROM python:3.11-slim
 
+# Met à jour les paquets et installe Stockfish
+RUN apt-get update && apt-get install -y stockfish
+
 # Définit le répertoire de travail dans le conteneur
 WORKDIR /app
 

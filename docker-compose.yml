@@ -1,15 +1,55 @@
 version: '3.8'
 
 services:
-  # Le nom de notre service backend
+  # Le service backend que nous avons déjà
   backend:
-    # Indique à Docker Compose de construire l'image à partir du Dockerfile
-    # dans le dossier ./backend
     build: ./backend
-    # Mappe le port 8000 du conteneur au port 8000 de votre machine
     ports:
       - "8000:8000"
-    # Monte le dossier local ./backend dans /app du conteneur.
-    # Cela permet de voir les modifications du code en direct sans reconstruire l'image.
     volumes:
       - ./backend:/app
+    # On ajoute une dépendance pour s'assurer que Milvus est démarré avant le backend
+    depends_on:
+      - milvus-standalone
+
+  # --- NOUVEAUX SERVICES POUR MILVUS ---
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.5
+    environment:
+      - ETCD_AUTO_COMPACTION_MODE=revision
+      - ETCD_AUTO_COMPACTION_RETENTION=1000
+      - ETCD_QUOTA_BACKEND_BYTES=4294967296
+      - ETCD_SNAPSHOT_COUNT=50000
+    volumes:
+      - etcd_data:/etcd
+    command: etcd -advertise-client-urls=http://etcd:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
+
+  minio:
+    image: minio/minio:RELEASE.2022-09-17T00-09-45Z
+    environment:
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+    volumes:
+      - minio_data:/minio
+    command: minio server /minio
+  
+  milvus-standalone:
+    image: milvusdb/milvus:v2.3.1
+    command: ["milvus", "run", "standalone"]
+    ports:
+      - "19530:19530" # Port pour l'API Milvus
+      - "9091:9091"   # Port pour le proxy Milvus
+    environment:
+      - ETCD_ENDPOINTS=etcd:2379
+      - MINIO_ADDRESS=minio:9000
+    volumes:
+      - milvus_data:/var/lib/milvus
+    depends_on:
+      - etcd
+      - minio
+
+# Définition des volumes pour la persistance des données
+volumes:
+  etcd_data:
+  minio_data:
+  milvus_data:

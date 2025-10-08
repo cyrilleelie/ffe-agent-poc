@@ -1,2 +1,8 @@
 fastapi
 uvicorn[standard]
+python-chess
+stockfish
+requests
+langgraph
+pymilvus
+sentence-transformers
