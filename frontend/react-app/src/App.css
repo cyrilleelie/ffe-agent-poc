@@ -1,0 +1,193 @@
+/* Vos styles */
+body {
+  font-family: sans-serif;
+  background-color: #f0f2f5;
+}
+.main-container {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  max-width: 1000px;
+  margin: auto;
+}
+.board-container {
+  flex: 2;
+}
+.info-panel {
+  flex: 1;
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Styles de la bibliothèque cm-chessboard (copiés ici) */
+.cm-chessboard {
+    --color-white: #f0d9b5;
+    --color-black: #b58863;
+    --color-marker-light: rgba(255, 255, 0, 0.4);
+    --color-marker-dark: rgba(204, 204, 0, 0.4);
+    --color-check-light: rgba(255, 0, 0, 0.5);
+    --color-check-dark: rgba(204, 0, 0, 0.5);
+    position: relative;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    cursor: default;
+    touch-action: none;
+}
+.cm-chessboard .board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    background-color: var(--color-black);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+    border-radius: 3px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+}
+.cm-chessboard .board .square {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    box-sizing: border-box;
+}
+.cm-chessboard .board .square.white {
+    fill: var(--color-white) !important;
+}
+.cm-chessboard .pieces {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    pointer-events: none;
+}
+.cm-chessboard .pieces .piece {
+    position: absolute;
+    width: 12.5%;
+    height: 12.5%;
+    background-size: contain;
+    pointer-events: none;
+    transition: transform 0.1s;
+    will-change: transform;
+}
+.cm-chessboard .pieces .piece.draggable {
+    pointer-events: auto;
+    cursor: grab;
+}
+.cm-chessboard .pieces .piece.dragging {
+    cursor: grabbing;
+    z-index: 10;
+}
+.cm-chessboard .coordinates {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    color: #fff;
+    font-family: sans-serif;
+    font-size: 10px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    pointer-events: none;
+}
+.cm-chessboard .coordinates .coordinate {
+    position: absolute;
+}
+.cm-chessboard .markers {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+.cm-chessboard .markers .marker {
+    position: absolute;
+    box-sizing: border-box;
+}
+
+#context-info {
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+#video-list {
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.video-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    text-decoration: none;
+    color: black;
+}
+
+.video-link:hover {
+    background-color: #f9f9f9;
+}
+
+.video-link img {
+    width: 120px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.video-link p {
+    font-size: 0.9em;
+    margin: 0;
+}
+
+#reset-button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: none;
+    background-color: #e7e7e7;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#reset-button:hover {
+    background-color: #dcdcdc;
+}
+
+#move-feedback {
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+    display: none; /* Caché par défaut */
+}
+
+#move-feedback.error {
+    display: block; /* Visible quand il a la classe 'error' */
+    background-color: #ffebee;
+    color: #c62828;
+}

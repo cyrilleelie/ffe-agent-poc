@@ -36,7 +36,7 @@ def get_lichess_moves(fen: str):
 
         return {
             "source": "lichess",
-            "opening_name": data.get("opening", {}).get("name", "Unknown Opening"),
+            "opening_name": (data.get("opening") or {}).get("name", "Unknown Opening"),
             "moves": processed_moves
         }
         
@@ -60,3 +60,25 @@ def get_stockfish_evaluation(fen: str):
         "value_cp": evaluation["value"], # en centipawns
         "best_move_uci": best_move
     }
+    
+def validate_and_play_move(fen: str, move_uci: str) -> str | None:
+    """
+    Tente de jouer un coup sur un échiquier.
+    - Retourne la nouvelle FEN si le coup est légal.
+    - Retourne None si le coup est illégal.
+    """
+    try:
+        board = chess.Board(fen)
+        move = chess.Move.from_uci(move_uci)
+        
+        # C'est ici que la validation de la légalité a lieu
+        if move in board.legal_moves:
+            board.push(move)
+            return board.fen()
+        else:
+            # Le coup est syntaxiquement correct, mais pas légal dans cette position
+            return None
+            
+    except ValueError:
+        # Le coup est syntaxiquement incorrect (ex: "e2e9")
+        return None

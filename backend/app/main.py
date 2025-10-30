@@ -1,8 +1,10 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from urllib.parse import unquote
 import chess
 import time
 from contextlib import asynccontextmanager
+from pydantic import BaseModel
 
 # On a besoin de 'utility' pour vérifier si une collection existe
 from pymilvus import connections, Collection, utility 
@@ -10,6 +12,8 @@ from sentence_transformers import SentenceTransformer
 
 from .agent import agent_app
 from . import youtube_service
+from . import chess_service
+from .knowledge_data import KNOWLEDGE_BASE
 
 # --- CONFIGURATION ---
 MILVUS_HOST = "milvus-standalone"
@@ -20,6 +24,12 @@ MODEL_NAME = 'all-MiniLM-L6-v2'
 # --- Variables globales ---
 embedding_model = None
 milvus_collection = None
+
+# On définit un modèle pour les données attendues dans le cas d'un appel pour validation d'un coup
+class MoveRequest(BaseModel):
+    fen: str
+    source: str
+    target: str
 
 # --- Lifespan Manager ---
 @asynccontextmanager
@@ -74,6 +84,21 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+# --- AJOUT DE LA CONFIGURATION CORS ---
+origins = [
+    "http://localhost:4200",
+    "http://localhost:4201"# L'adresse de notre application Angular
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"], # Autorise toutes les méthodes (GET, POST, etc.)
+    allow_headers=["*"], # Autorise tous les headers
+)
+# --- FIN DE LA CONFIGURATION CORS ---
+
 # --- Endpoints ---
 # ... (L'endpoint /healthcheck reste le même)
 @app.get("/api/v1/healthcheck")
@@ -93,14 +118,49 @@ async def analyse_position(fen_str: str):
     final_state = agent_app.invoke(inputs)
     return final_state.get("result")
 
+@app.post("/api/v1/play-move")
+async def play_move(request: MoveRequest):
+    """
+    Valide un coup en utilisant le service expert et retourne la nouvelle position.
+    """
+    move_uci = f"{request.source}{request.target}"
+    
+    # On délègue TOUT le travail à notre expert
+    new_fen = chess_service.validate_and_play_move(request.fen, move_uci)
+    
+    # On se contente de vérifier le résultat et de renvoyer la bonne réponse HTTP
+    if new_fen:
+        return {"is_legal": True, "new_fen": new_fen}
+    else:
+        raise HTTPException(status_code=400, detail="Illegal move")
+
 @app.get("/api/v1/context/{search_term}")
 async def get_context(search_term: str):
-    # On améliore le message d'erreur si la collection n'est pas chargée
-    if not milvus_collection:
-        raise HTTPException(status_code=503, detail=f"Service is running, but the Milvus collection '{COLLECTION_NAME}' is not loaded. Please run the ingestion script.")
+    """
+    Recherche un contexte pertinent avec un système de mots-clés.
+    """
+    # --- NOUVELLE LOGIQUE DE RECHERCHE PAR MOTS-CLÉS ---
+    print(f"Attempting keyword search for: {search_term}")
+    normalized_search_term = search_term.lower()
 
-    # Le reste de la fonction est inchangé
+    for item in KNOWLEDGE_BASE:
+        for keyword in item["keywords"]:
+            # Si un de nos mots-clés est dans le nom de l'ouverture de Lichess...
+            if keyword.lower() in normalized_search_term:
+                print(f"Keyword match found: '{keyword}' in '{search_term}'")
+                return {
+                    "opening_name": item["name"],
+                    "text": item["text"],
+                    "source": "keyword_match"
+                }
+
+    # --- RECHERCHE VECTORIELLE EN FALLBACK (ne change pas) ---
+    print("No keyword match, falling back to vector search.")
+    if not embedding_model or not milvus_collection:
+        raise HTTPException(status_code=503, detail="Service not ready.")
+
     search_vector = embedding_model.encode(search_term)
+    # ... le reste de la fonction est identique
     search_params = {"metric_type": "L2", "params": {"nprobe": 10}}
     results = milvus_collection.search(
         data=[search_vector],
@@ -111,11 +171,13 @@ async def get_context(search_term: str):
     )
     if not results or not results[0]:
         return {"error": "No context found."}
+        
     best_hit = results[0][0]
     return {
         "opening_name": best_hit.entity.get("opening_name"),
         "text": best_hit.entity.get("text"),
-        "distance": best_hit.distance
+        "distance": best_hit.distance,
+        "source": "vector_search"
     }
     
 @app.get("/api/v1/videos/{opening_name}")

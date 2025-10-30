@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent IA pour les Ouvertures d'Échecs</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="main-container">
+        
+        <div class="board-container"></div>
+
+        <div class="info-panel">
+            <div class="info-card">
+                <h2>Tableau de bord</h2>
+                <h3 id="turn-indicator">Trait aux Blancs</h3>
+                <div class="button-group">
+                    <button id="reset-button">Réinitialiser</button>
+                    <button id="undo-button">Annuler</button>
+                    <button id="redo-button">Rétablir</button>
+                </div>
+                <div id="move-feedback"></div>
+            </div>
+            <div class="info-card" id="analysis-result">
+                <h3>💡 Analyse</h3>
+                <p>Jouez un coup pour obtenir une analyse.</p>
+            </div>
+            <div class="info-card" id="context-info"></div>
+            <div class="info-card" id="video-list"></div>
+        </div>
+
+        <div class="video-player-container" id="video-player-container">
+            <button id="close-video-button" class="close-button">&times;</button>
+            <iframe id="youtube-player" 
+                    width="560" height="315" 
+                    src="" 
+                    title="YouTube video player" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+            </iframe>
+        </div>
+
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+/* --- Variables de Design & Style Général --- */
+:root {
+    --board-light: #f0d9b5;
+    --board-dark: #b58863;
+    --background: #f4f4f4;
+    --panel-bg: #ffffff;
+    --text-primary: #333;
+    --text-secondary: #666;
+    --danger: #c62828;
+    --danger-bg: #ffebee;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--background);
+    color: var(--text-primary);
+    margin: 0;
+}
+
+/* --- Structure Principale --- */
+.main-container {
+    display: flex;
+    gap: 30px;
+    padding: 30px;
+    /* CHANGEMENT : Augmentation de la largeur maximale */
+    max-width: 1800px; 
+    margin: auto;
+    align-items: flex-start;
+}
+
+.board-container {
+    /* CHANGEMENT : Ajustement de la part de l'échiquier */
+    flex: 1.5; 
+    min-width: 400px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
+}
+
+.info-panel {
+    /* CHANGEMENT : On réduit légèrement la part du panneau d'info */
+    flex: 1; 
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* --- Éléments du Panneau d'Information --- */
+.info-card {
+    background-color: var(--panel-bg);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.info-card h2, .info-card h3, .info-card h4 {
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+h3 {
+    font-size: 1.1em;
+    color: var(--text-primary);
+}
+
+h4 {
+    font-size: 1em;
+    color: var(--text-secondary);
+}
+
+#turn-indicator {
+    text-align: center;
+    font-style: italic;
+    color: var(--text-secondary);
+    background-color: transparent;
+    padding: 0;
+    margin: 0 0 15px 0;
+}
+
+/* --- Boutons --- */
+.button-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+}
+
+.button-group button {
+    padding: 12px;
+    border: 1px solid #ddd;
+    background-color: var(--panel-bg);
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.button-group button:hover:not(:disabled) {
+    background-color: #f0f0f0;
+}
+
+.button-group button:disabled {
+    background-color: #fafafa;
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+/* --- Feedback Utilisateur --- */
+#move-feedback {
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+    display: none;
+}
+
+#move-feedback.error {
+    display: block;
+    background-color: var(--danger-bg);
+    color: var(--danger);
+}
+
+/* --- Sections d'Analyse --- */
+#analysis-result ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#analysis-result li {
+    padding: 5px 0;
+}
+
+/* --- Section Vidéos --- */
+.video-link {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+    text-decoration: none;
+    color: var(--text-primary);
+    padding: 10px;
+    border-radius: 5px;
+    transition: background-color 0.2s;
+}
+
+.video-link:hover {
+    background-color: #f9f9f9;
+}
+
+.video-link img {
+    width: 100px;
+    height: 75px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.video-link p {
+    font-size: 0.9em;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* --- Styles de l'échiquier --- */
+.cm-chessboard {
+    --color-white: var(--board-light);
+    --color-black: var(--board-dark);
+}
+.cm-chessboard .board .square.white {
+    fill: var(--color-white) !important;
+}
+
+.cm-chessboard .pieces {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    pointer-events: none; /* This makes the container transparent to clicks */
+}
+.cm-chessboard .pieces .piece {
+    position: absolute;
+    width: 12.5%;
+    height: 12.5%;
+    background-size: contain;
+    /* By default, pieces don't react to clicks */
+    pointer-events: none;
+    transition: transform 0.1s;
+    will-change: transform;
+}
+.cm-chessboard .pieces .piece.draggable {
+    /* CORRECTION : This allows the draggable pieces to be clicked */
+    pointer-events: auto;
+    cursor: grab;
+}
+.cm-chessboard .pieces .piece.dragging {
+    cursor: grabbing;
+    z-index: 10;
+}
+
+.cm-chessboard.default .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.default .coordinates .coordinate {
+    fill: #b5936d;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.default .coordinates .coordinate.black {
+      fill: #eeddbf; }
+    .cm-chessboard.default .coordinates .coordinate.white {
+      fill: #b5936d; }
+
+/* --- Lecteur Vidéo --- */
+.video-player-container {
+    /* CHANGEMENT : On augmente considérablement sa part pour le rendre plus large */
+    flex: 3; 
+    min-width: 500px;
+    display: none;
+    position: relative;
+}
+
+.video-player-container.visible {
+    display: block;
+}
+
+#youtube-player {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.close-button {
+    position: absolute;
+    top: -15px;
+    right: -15px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--text-primary);
+    color: white;
+    font-size: 20px;
+    line-height: 30px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 10;
+}
+
+/* Classe utilitaire pour cacher le panneau d'info */
+.info-panel.hidden {
+    display: none;
+}

@@ -15,6 +15,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copie le reste du code de l'application
 COPY ./app /app/app
+COPY ./scripts /app/scripts
 
 # Commande pour lancer l'application quand le conteneur démarre
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

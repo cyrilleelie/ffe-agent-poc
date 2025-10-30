@@ -1,0 +1,8 @@
+# Ignore les dépendances locales, Docker doit installer les siennes
+node_modules
+
+# Ignore les fichiers de build locaux
+dist
+
+# Ignore les fichiers de log npm
+npm-debug.log

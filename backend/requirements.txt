@@ -7,3 +7,4 @@ langgraph
 pymilvus
 sentence-transformers
 google-api-python-client
+fastapi-cors
