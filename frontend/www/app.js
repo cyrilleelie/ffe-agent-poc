@@ -77,7 +77,8 @@ board.enableMoveInput((event) => {
         } catch (e) {
             // Logique fonctionnelle pour coups illégaux
             setMoveFeedback("Coup illégal !", "error");
-            // Pas besoin d'appeler undoMove ici, le return false suffit
+            currentMoveIndex++;
+            undoMove();
             return false;
         }
     }

@@ -152,5 +152,10 @@ KNOWLEDGE_BASE = [
         "name": "Ouverture Catalane", 
         "keywords": ["catalan"], 
         "text": "L'Ouverture Catalane (1.d4 Cf6 2.c4 e6 3.g3) combine des idées du Gambit Dame et de l'Ouverture Réti. Les blancs développent leur fou roi en fianchetto (Fg2), exerçant une pression durable sur la grande diagonale et le centre. Très positionnelle et stratégique." 
+    },
+    { 
+        "name": "Ouverture Van Geet (Dunst)", 
+        "keywords": ["van geet", "van geet opening", "dunst", "sleipner"], 
+        "text": "L'Ouverture Van Geet (1. Cc3), aussi connue sous le nom d'Ouverture Dunst, est une ouverture de flanc. Les blancs développent le cavalier sur une case active d'où il contrôle les cases centrales d5 et e4, et se préparent à soutenir une poussée du pion e4. C'est une ouverture flexible qui peut transposer dans de nombreuses autres lignes (ex: Partie Viennoise, ou certaines défenses scandinaves inversées)." 
     }
 ]
